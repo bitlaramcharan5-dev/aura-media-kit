@@ -121,7 +121,7 @@ footer a{color:#8ab4f8;text-decoration:none}
     if(isFiltered()){ queueEl.innerHTML=''; queueLabel.style.display='none'; return; }
     queueLabel.style.display='';
     var picks=[], i;
-    for(i=0;i<BIZ.length && picks.length<QUEUE;i++){ if(!state[BIZ[i].s]) picks.push(i); }
+    for(i=0;i<BIZ.length && picks.length<QUEUE;i++){ if(BIZ[i].q!==0 && !state[BIZ[i].s]) picks.push(i); }
     var left = picks.length;
     queueLabel.textContent='Today\'s '+QUEUE+(left<QUEUE?' ('+left+' left)':'');
     var out=[];
