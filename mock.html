@@ -298,6 +298,9 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     {id:'dhaba', re:/(dhaba|dhabha|tandoor|highway)/, label:'dhaba', short:'Dhaba',
      svc:['Dine-in on the highway side','Tandoor breads','Bulk and party orders','Takeaway and parcel'],
      hero:[37223237,33556462,37895363], gal:[33556462,37223237,37895363]},
+    {id:'chaat', re:/(chat|chaat|namkeen|tiffin|mess|meals|bhojan|tiffins)/, label:'chaat and tiffin shop', short:'Chaat & tiffin',
+     svc:['Chaat and snacks made to order','Namkeen and mixtures by the packet','Tiffin and daily meals','Party and function orders'],
+     hero:[34270741,14883757,9027521], gal:[9027521,34270741,14883757]},
     {id:'fastfood', re:/(fast ?food|pizza|burger|snack|chat|chaat|roll|shawarma|momo|fries|fried chicken|sandwich|puffs)/, label:'fast food joint', short:'Fast food',
      svc:['Burgers, fries and rolls','Takeaway and delivery','Combos for groups','Late evening service'],
      hero:[6213689,36007382,18462791], gal:[36007382,6213689,18462791]}
@@ -307,10 +310,81 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     var nmSub = b.n.toLowerCase();
     for (var si=0; si<SUBS.length; si++){ if (SUBS[si].re.test(nmSub)){ sub = SUBS[si]; break; } }
   }
-  var bizLabel = sub ? sub.label : b.k;
-  var eyebrowType = sub ? sub.short : b.c;
 
-  var set = sub ? {hero:sub.hero, gal:sub.gal} : (SETS[theme] || SETS.generic);
+  /* ---- hospital and clinic sub-types: departments and photos matched to what the name says ---- */
+  var MEDS = [
+    /* hospitals */
+    {cat:'Hospital', id:'eye', re:/(eye|vision|ophthal|retina|cataract)/, label:'eye hospital', short:'Eye hospital',
+     svc:['Cataract and eye surgery','Retina and diabetic eye checks','Glaucoma screening','Glasses and refraction'],
+     hero:[5201872,5996611,37036967], gal:[5996611,5201872,37036967]},
+    {cat:'Hospital', id:'cardiac', re:/(cardiac|heart|cardio|chest)/, label:'cardiac hospital', short:'Cardiac',
+     svc:['Cardiology out-patient','ECG, echo and stress tests','Angiography and stenting','Cardiac rehabilitation'],
+     hero:[33216715,37036967,33812023], gal:[33812023,33216715,37036967]},
+    {cat:'Hospital', id:'ortho', re:/(ortho|bone|joint|spine|fracture)/, label:'orthopaedic hospital', short:'Orthopaedic',
+     svc:['Orthopaedic out-patient','Fracture and trauma care','Joint replacement','Physiotherapy and rehab'],
+     hero:[38901350,33216715,5203594], gal:[33216715,38901350,5203594]},
+    {cat:'Hospital', id:'maternity', re:/(maternity|women|woman|mother|gynae|gynec|obstetric|child birth|nursing home)/, label:'maternity and women hospital', short:'Maternity',
+     svc:['Obstetrics and gynaecology','Ante-natal and post-natal care','Delivery and operation theatre','Newborn care'],
+     hero:[3279203,11517554,33812023], gal:[11517554,3279203,33812023]},
+    {cat:'Hospital', id:'children', re:/(child|paediatr|pediatr|kids|neo ?nat)/, label:'children hospital', short:'Children',
+     svc:['Paediatric out-patient','Vaccinations','Newborn and child care','Growth and nutrition advice'],
+     hero:[8460043,5998456,37036967], gal:[5998456,8460043,37036967]},
+    {cat:'Hospital', id:'cancer', re:/(cancer|onco|tumour|tumor|chemo)/, label:'cancer hospital', short:'Oncology',
+     svc:['Oncology consultation','Chemotherapy day care','Screening and follow-up','Pain and palliative support'],
+     hero:[31587561,6622519,37036967], gal:[6622519,31587561,37036967]},
+    {cat:'Hospital', id:'kidney', re:/(dialy|kidney|nephro|renal|uro)/, label:'dialysis and kidney hospital', short:'Dialysis',
+     svc:['Nephrology consultation','Dialysis sessions','Kidney stone and urology care','Lab and scan support'],
+     hero:[6622519,31587561,33812023], gal:[31587561,6622519,33812023]},
+    {cat:'Hospital', id:'scan', re:/(diagno|scan|imaging|ct |mri|x-?ray|path|lab|radiolog)/, label:'diagnostics centre', short:'Diagnostics',
+     svc:['CT and MRI scans','X-ray and ultrasound','Blood tests and health packages','Reports shared on WhatsApp'],
+     hero:[33216715,38901350,6622519], gal:[38901350,33216715,6622519]},
+    {cat:'Hospital', id:'ent', re:/(\bent\b|\bear\b|nose|throat|speech|hearing)/, label:'ENT hospital', short:'ENT',
+     svc:['Ear, nose and throat out-patient','Hearing tests','Sinus and tonsil care','Day-care procedures'],
+     hero:[4173248,5203594,33812023], gal:[5203594,4173248,33812023]},
+    {cat:'Clinic', id:'scan', re:/(diagno|scan|imaging|path|lab|radiolog|x-?ray)/, label:'diagnostics centre', short:'Diagnostics',
+     svc:['Blood tests and health packages','X-ray and ultrasound','ECG and cardiac tests','Reports shared on WhatsApp'],
+     hero:[6622519,33216715,38901350], gal:[33216715,6622519,38901350]},
+    {cat:'Clinic', id:'cardiac', re:/(cardiac|heart|cardio)/, label:'heart care centre', short:'Cardiac',
+     svc:['Cardiology consultation','ECG, echo and stress tests','BP and cholesterol review','Follow-up visits'],
+     hero:[33216715,6622519,4173248], gal:[6622519,33216715,4173248]},
+    /* clinics */
+    {cat:'Clinic', id:'dental', re:/(dental|dentist|tooth|teeth|smile|orthodont|brace|aligner)/, label:'dental clinic', short:'Dental',
+     svc:['Check-ups, cleaning and polishing','Fillings, extractions and root canal','Crowns, bridges and dentures','Braces and aligners'],
+     hero:[6473194,7108399,12427085], gal:[12427085,6473194,7108399]},
+    {cat:'Clinic', id:'derma', re:/(derma|skin|hair|cosmetolog|laser)/, label:'skin and hair clinic', short:'Skin & hair',
+     svc:['Skin and hair consultation','Laser treatment','Allergy and infection care','Cosmetic procedures'],
+     hero:[7446680,7446683,4173248], gal:[7446683,7446680,4173248]},
+    {cat:'Clinic', id:'gynae', re:/(gynae|gynec|women|obstetric|maternity|fertility|ivf)/, label:'women health clinic', short:'Women',
+     svc:['Gynaecology consultation','Ante-natal check-ups','Fertility advice','Screening and scans'],
+     hero:[3279203,11517554,4173248], gal:[11517554,3279203,4173248]},
+    {cat:'Clinic', id:'paeds', re:/(child|paediatr|pediatr|kids|vaccin)/, label:'children clinic', short:'Children',
+     svc:['Children out-patient clinic','Vaccinations','Newborn and child care','Growth and nutrition advice'],
+     hero:[8460043,5998456,4173248], gal:[5998456,8460043,4173248]},
+    {cat:'Clinic', id:'physio', re:/(physio|rehab|chiroprac|sports injur)/, label:'physiotherapy clinic', short:'Physiotherapy',
+     svc:['Back and neck pain','Knee and shoulder rehabilitation','Post-surgery recovery','Sports injuries'],
+     hero:[20860594,20860606,4173248], gal:[20860606,20860594,4173248]},
+    {cat:'Clinic', id:'homeo', re:/(homeo|ayurved|siddha|unani|naturopath|herbal)/, label:'homeopathy and ayurveda clinic', short:'Homeo & ayurveda',
+     svc:['Consultation and case taking','Classical remedies','Follow-up visits','Diet and lifestyle advice'],
+     hero:[4173248,39192388,6473194], gal:[39192388,4173248,6473194]},
+    {cat:'Clinic', id:'eye', re:/(eye|vision|ophthal|retina|optic|glasses)/, label:'eye clinic', short:'Eye',
+     svc:['Eye check-up and glasses','Cataract advice','Retina and diabetic eye checks','Child eye care'],
+     hero:[5201872,5996611,4173248], gal:[5996611,5201872,4173248]},
+    {cat:'Clinic', id:'psych', re:/(psych|mental|counsel|de-addict|therapy)/, label:'mental health clinic', short:'Mental health',
+     svc:['Consultation and assessment','Counselling sessions','Follow-up reviews','Family guidance'],
+     hero:[39192388,4173248,37036967], gal:[4173248,39192388,37036967]},
+    {cat:'Clinic', id:'diabetes', re:/(diabet|endocrin|thyroid|general medicine|physician)/, label:'diabetes and general medicine clinic', short:'Diabetes',
+     svc:['Diabetes and thyroid consultation','Blood sugar and HbA1c checks','Diet and medicine review','Follow-up visits'],
+     hero:[6622519,4173248,39192388], gal:[4173248,6622519,39192388]}
+  ];
+  var med = null;
+  if (theme === 'hospital' || theme === 'clinic'){
+    var nmMed = b.n.toLowerCase();
+    for (var mi=0; mi<MEDS.length; mi++){ if (MEDS[mi].cat === b.c && MEDS[mi].re.test(nmMed)){ med = MEDS[mi]; break; } }
+  }
+  var bizLabel = med ? med.label : (sub ? sub.label : b.k);
+  var eyebrowType = med ? med.short : (sub ? sub.short : b.c);
+
+  var set = med ? {hero:med.hero, gal:med.gal} : sub ? {hero:sub.hero, gal:sub.gal} : (SETS[theme] || SETS.generic);
   var h = 0; for (var c=0;c<b.s.length;c++){ h = (h*31 + b.s.charCodeAt(c)) % 9973; }
   var heroId = set.hero[h % set.hero.length];
   var galIds = [];
@@ -337,7 +411,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     clinic:['Consultations','Diagnostics and tests','Follow-up visits','Reports shared on WhatsApp'],
     generic:['Walk-in service','Home visits','Bulk orders','After-sales support']
   };
-  var svc = (theme === 'restaurant' && sub) ? sub.svc : (SVC[kind] || SVC[theme] || SVC.generic);
+  var svc = med ? med.svc : (theme === 'restaurant' && sub) ? sub.svc : (SVC[kind] || SVC[theme] || SVC.generic);
   var svcLabel = theme === 'restaurant' ? (sub && sub.id === 'sweets' ? 'What we sell' : 'What we serve') : theme === 'hospital' ? 'Departments' : theme === 'clinic' ? 'What we do' : 'What we offer';
   var svcHeading = (theme === 'restaurant' && sub && sub.id === 'sweets') ? 'What a customer can pick up' : theme === 'restaurant' ? 'What a customer can come in for' : theme === 'generic' ? 'What a customer can come in for' : 'What a patient can come in for';
 
@@ -381,7 +455,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
       '<div class="wrap"><div class="sheet">'+
         '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
         '<h1>'+esc(b.n)+'</h1>'+
-        '<p class="lede">A '+esc(bizLabel)+' in '+esc(b.a)+'. Out-patient departments, diagnostics and admission enquiries.</p>'+
+        '<p class="lede">A '+esc(bizLabel)+' in '+esc(b.a)+'. '+((med&&med.id==='scan')?'Scans, blood tests and reports, walk in or book a slot.':(med&&med.id==='maternity')?'Ante-natal care, delivery and newborn care.':(med&&med.id==='children')?'Children out-patient, vaccinations and newborn care.':'Out-patient departments, diagnostics and admission enquiries.')+'</p>'+
         '<div style="margin-top:18px">'+ratingChip+'</div>'+
         '<div class="actions">'+btnCall('btn-solid')+btnWa('btn-ghost')+'</div>'+
       '</div></div>'+
