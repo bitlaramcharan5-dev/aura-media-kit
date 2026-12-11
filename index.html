@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aura Media - Warangal call list, tap to send</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0e0e0e;color:#ececec;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 80px}
+header{position:sticky;top:0;z-index:20;background:rgba(14,14,14,.96);backdrop-filter:blur(8px);border-bottom:1px solid #232323;padding:10px 0 8px}
+h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
+.count{font-size:12.5px;color:#8f8f8f;margin-top:2px}
+.bar{height:4px;background:#242424;border-radius:2px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#1fa855;transition:width .2s}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#1b1b1b;border:1px solid #2a2a2a;color:#c8c8c8;border-radius:999px;padding:7px 11px;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed=true]{background:#1fa855;border-color:#1fa855;color:#062b18;font-weight:600}
+.search{width:100%;margin-top:8px;background:#151515;border:1px solid #2a2a2a;color:#eee;border-radius:10px;padding:11px 12px;font-size:15px}
+.search::placeholder{color:#6f6f6f}
+.intro{font-size:13px;color:#9a9a9a;margin:12px 0 2px}
+h2.sec{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#8f8f8f;margin:22px 0 4px;font-weight:600}
+.card{background:#191919;border:1px solid #242424;border-radius:14px;padding:13px;margin:10px 0}
+.card.done{opacity:.45}
+.num{font-size:11.5px;color:#7d7d7d;letter-spacing:.05em;text-transform:uppercase}
+.name{font-size:16.5px;font-weight:700;margin:2px 0 2px;line-height:1.25}
+.meta{font-size:12.5px;color:#9a9a9a}
+.msg{font-size:13.5px;color:#dcdcdc;background:#111;border:1px solid #222;border-radius:10px;padding:10px;margin:9px 0}
+a.wa{display:block;text-align:center;background:#1fa855;color:#fff;text-decoration:none;padding:13px;border-radius:11px;font-weight:600;font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;flex-wrap:wrap}
+a.mock{color:#8ab4f8;font-size:13px;text-decoration:none}
+label.tick{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#bbb;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:#1fa855;margin:0}
+footer{border-top:1px solid #232323;margin-top:24px;padding-top:14px;font-size:12.5px;color:#9a9a9a}
+footer a{color:#8ab4f8;text-decoration:none}
+.reset{background:none;border:0;color:#7d7d7d;font-size:12.5px;padding:10px 0;cursor:pointer;text-decoration:underline}
+.empty{color:#8f8f8f;font-size:13.5px;padding:18px 2px}
+</style></head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Warangal call list - tap to send</h1>
+  <div class="count" id="count">0 of 0 sent</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="filters" id="areas"></div>
+  <div class="filters" id="cats"></div>
+  <input class="search" id="q" type="search" placeholder="Search a name or area" autocomplete="off">
+</header>
+<p class="intro">Aura Media. Every business here has no website of its own. Each button opens WhatsApp with the message typed - press send, then tick it. Ticks stay on this phone.</p>
+<h2 class="sec" id="queueLabel">Today's 25</h2>
+<div id="queue"></div>
+<h2 class="sec" id="allLabel">All businesses</h2>
+<div id="list"></div>
+<div id="sentinel" style="height:1px"></div>
+<footer>
+  <div><strong>Aura Media</strong> &middot; <a href="https://auramedia.colabmedia.in">auramedia.colabmedia.in</a> &middot; +91 79893 40752 &middot; <a href="mailto:itscolabmedia@gmail.com">itscolabmedia@gmail.com</a></div>
+  <div style="margin-top:6px">Numbers, ratings and reviews from their public Google listings, pulled 11 Dec 2026. A sample one-page site is generated for every business on this list.</div>
+  <button class="reset" id="reset">Clear all ticks</button>
+</footer>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+  var BIZ=window.BIZ||[], KEY='aura-kit-v2', QUEUE=25, BATCH=30;
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function nf(n){ return n.toLocaleString('en-IN'); }
+  function mockURL(b){ return 'mock.html?b='+encodeURIComponent(b.s); }
+  function message(b){
+    return 'Hi '+b.n+' team, I am Ajay from Aura Media in Warangal. I saw '+b.n+' on Google: '+nf(b.r)+' reviews at '+b.g+' stars, in '+b.a+', and no website of your own. So I built you a sample one-page site to look at: https://bitlaramcharan5-dev.github.io/aura-media-kit/'+mockURL(b)+' It has your name, area, address and phone, a tap-to-call button and a WhatsApp button. Free to look at, nothing to sign. If you like it, I will finish it with your timings, services and photos. - Ajay, Aura Media | auramedia.colabmedia.in | +91 79893 40752';
+  }
+  function waHref(b){
+    return 'https://wa.me/91'+b.p+'?text='+encodeURIComponent(message(b));
+  }
+  var area='All', cat='All', q='';
+  var countEl=document.getElementById('count'), bar=document.getElementById('bar');
+  var queueEl=document.getElementById('queue'), listEl=document.getElementById('list');
+  var queueLabel=document.getElementById('queueLabel'), allLabel=document.getElementById('allLabel');
+
+  function sentCount(){ var n=0; for(var k in state) if(state[k]) n++; return n; }
+  function renderCount(){
+    var n=sentCount(), total=BIZ.length;
+    countEl.textContent=n+' of '+total+' sent';
+    bar.style.width=(total? (n/total*100):0)+'%';
+  }
+  function card(b, idx){
+    var done=!!state[b.s];
+    return '<div class="card'+(done?' done':'')+'" data-slug="'+b.s+'">'+
+      '<div class="num">'+idx+' &middot; '+esc(b.c)+' &middot; '+esc(b.a)+'</div>'+
+      '<div class="name">'+esc(b.n)+'</div>'+
+      '<div class="meta">'+nf(b.r)+' reviews &middot; '+esc(b.g)+' &#9733; &middot; '+esc(b.p)+'</div>'+
+      '<div class="msg">'+esc(message(b))+'</div>'+
+      '<a class="wa" href="'+esc(waHref(b))+'" target="_blank" rel="noopener">Send on WhatsApp</a>'+
+      '<div class="row"><a class="mock" href="'+esc(mockURL(b))+'" target="_blank" rel="noopener">Open their sample site &rarr;</a>'+
+      '<label class="tick"><input type="checkbox" data-slug="'+b.s+'"'+(done?' checked':'')+'> sent</label></div>'+
+      '</div>';
+  }
+  function bind(root){
+    [].slice.call(root.querySelectorAll('input[type=checkbox][data-slug]')).forEach(function(b){
+      if(b.dataset.bound) return; b.dataset.bound='1';
+      b.addEventListener('change', function(){
+        if(b.checked) state[b.getAttribute('data-slug')]=1; else delete state[b.getAttribute('data-slug')];
+        save(); renderCount(); renderQueue(); 
+        var c=b.closest('.card'); if(c) c.classList.toggle('done', b.checked);
+        if(isFiltered()) return;
+        // the queue reshuffles when a tick changes
+      });
+    });
+  }
+  function isFiltered(){ return q!=='' || area!=='All' || cat!=='All'; }
+  function matches(b){
+    if(area!=='All' && b.a!==area) return false;
+    if(cat!=='All' && b.c!==cat) return false;
+    if(q){ var s=(b.n+' '+b.a+' '+b.c).toLowerCase(); if(s.indexOf(q)<0) return false; }
+    return true;
+  }
+  function renderQueue(){
+    if(isFiltered()){ queueEl.innerHTML=''; queueLabel.style.display='none'; return; }
+    queueLabel.style.display='';
+    var picks=[], i;
+    for(i=0;i<BIZ.length && picks.length<QUEUE;i++){ if(!state[BIZ[i].s]) picks.push(i); }
+    var left = picks.length;
+    queueLabel.textContent='Today\'s '+QUEUE+(left<QUEUE?' ('+left+' left)':'');
+    var out=[];
+    for(i=0;i<picks.length;i++){ out.push(card(BIZ[picks[i]], picks[i]+1)); }
+    if(!picks.length) out.push('<div class="empty">Every card on the list is ticked. Clear the ticks to start again.</div>');
+    queueEl.innerHTML=out.join('');
+    bind(queueEl);
+  }
+  var shown=0, current=[];
+  function renderList(reset){
+    current = BIZ.map(function(b,i){return {b:b,i:i};}).filter(function(x){return matches(x.b);});
+    allLabel.textContent = isFiltered() ? ('Results ('+current.length+')') : ('All businesses ('+BIZ.length+')');
+    if(reset){ shown=0; listEl.innerHTML=''; }
+    var end=Math.min(shown+BATCH, current.length), out=[];
+    for(var i=shown;i<end;i++){ out.push(card(current[i].b, current[i].i+1)); }
+    listEl.insertAdjacentHTML('beforeend', out.join(''));
+    bind(listEl);
+    shown=end;
+    if(!current.length){ listEl.innerHTML='<div class="empty">Nothing matches that. Clear the search or the filters.</div>'; shown=0; }
+  }
+  // lazy load more
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting && shown<current.length && !isFiltered()) renderList(false); });
+  },{rootMargin:'600px'});
+  io.observe(document.getElementById('sentinel'));
+
+  function chipRow(el, values, key){
+    el.innerHTML=values.map(function(v){
+      return '<button class="chip" data-key="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(v==='All')+'">'+esc(v)+'</button>';
+    }).join('');
+    el.addEventListener('click', function(ev){
+      var t=ev.target.closest('.chip'); if(!t) return;
+      var v=t.getAttribute('data-v');
+      if(key==='area') area=v; else cat=v;
+      [].slice.call(el.querySelectorAll('.chip')).forEach(function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-v')===v?'true':'false'); });
+      renderQueue(); renderList(true);
+    });
+  }
+  var areas=['All'], cats=['All'];
+  BIZ.forEach(function(b){ if(areas.indexOf(b.a)<0) areas.push(b.a); if(cats.indexOf(b.c)<0) cats.push(b.c); });
+  chipRow(document.getElementById('areas'), areas, 'area');
+  chipRow(document.getElementById('cats'), cats, 'cat');
+  document.getElementById('q').addEventListener('input', function(e){
+    q=e.target.value.trim().toLowerCase(); renderQueue(); renderList(true);
+  });
+  document.getElementById('reset').addEventListener('click', function(){
+    if(!confirm('Clear all ticks?')) return;
+    state={}; save(); renderCount(); renderQueue(); renderList(true);
+  });
+  renderCount(); renderQueue(); renderList(true);
+})();
+</script>
+</body></html>
