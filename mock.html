@@ -42,9 +42,23 @@ footer a{color:#6b6f76}
   var SVC={
     Restaurant:['Dine-in and family seating','Takeaway and parcel','Birthday parties and small functions','Bulk and party orders'],
     Hospital:['General medicine out-patient clinic','General and laparoscopic surgery','Obstetrics and gynaecology','Paediatrics'],
+    Dental:['Check-ups, cleaning and polishing','Fillings, extractions and root canal treatment','Crowns, bridges and dentures','Braces and aligners'],
+    Diagnostics:['Blood tests and health check packages','X-ray, scan and imaging','ECG and cardiac tests','Reports shared on WhatsApp'],
+    Physio:['Back and neck pain','Knee and shoulder rehabilitation','Post-surgery recovery','Sports injuries'],
+    Children:['Children out-patient clinic','Vaccinations','Newborn and child care','Growth and nutrition advice'],
+    Eye:['Eye check-up and glasses','Cataract and eye surgery','Retina and diabetic eye checks','Squint and child eye care'],
+    Skin:['Skin and hair consultation','Laser treatment','Allergy and infection care','Cosmetic procedures'],
     Clinic:['Consultations','Diagnostics and tests','Follow-up visits','Reports shared on WhatsApp']
   };
-  var svc=SVC[b.c]||SVC.Clinic;
+  var nm=b.n.toLowerCase();
+  var key = nm.indexOf('dental')>=0 ? 'Dental'
+    : (nm.indexOf('diagno')>=0||nm.indexOf('imaging')>=0||nm.indexOf('scan')>=0||nm.indexOf('lab')>=0) ? 'Diagnostics'
+    : nm.indexOf('physio')>=0 ? 'Physio'
+    : (nm.indexOf('children')>=0||nm.indexOf('child')>=0||nm.indexOf('paediatric')>=0||nm.indexOf('pediatric')>=0) ? 'Children'
+    : (nm.indexOf('eye')>=0||nm.indexOf('vision')>=0||nm.indexOf('ophthal')>=0) ? 'Eye'
+    : (nm.indexOf('skin')>=0||nm.indexOf('derma')>=0) ? 'Skin'
+    : (SVC[b.c]? b.c : 'Clinic');
+  var svc=SVC[key]||SVC.Clinic;
   var tel='+91'+b.p;
   var wa='https://wa.me/917989340752?text='+encodeURIComponent('Hi Ajay, I saw the sample site you made for '+b.n+". I'm interested.");
   var nf=function(n){return n.toLocaleString('en-IN');};
