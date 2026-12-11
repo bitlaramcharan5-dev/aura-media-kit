@@ -102,10 +102,11 @@ footer a{color:#8ab4f8;text-decoration:none}
       if(b.dataset.bound) return; b.dataset.bound='1';
       b.addEventListener('change', function(){
         if(b.checked) state[b.getAttribute('data-slug')]=1; else delete state[b.getAttribute('data-slug')];
-        save(); renderCount(); renderQueue(); 
-        var c=b.closest('.card'); if(c) c.classList.toggle('done', b.checked);
-        if(isFiltered()) return;
-        // the queue reshuffles when a tick changes
+        save(); renderCount(); renderQueue();
+        [].slice.call(document.querySelectorAll('.card[data-slug="'+b.getAttribute('data-slug')+'"]')).forEach(function(c){
+          c.classList.toggle('done', b.checked);
+          var cb=c.querySelector('input[type=checkbox]'); if(cb && cb!==b) cb.checked=b.checked;
+        });
       });
     });
   }
@@ -143,7 +144,7 @@ footer a{color:#8ab4f8;text-decoration:none}
   }
   // lazy load more
   var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ if(e.isIntersecting && shown<current.length && !isFiltered()) renderList(false); });
+    entries.forEach(function(e){ if(e.isIntersecting && shown<current.length) renderList(false); });
   },{rootMargin:'600px'});
   io.observe(document.getElementById('sentinel'));
 
