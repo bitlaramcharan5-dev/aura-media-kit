@@ -277,7 +277,39 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     hospital:{hero:[37036967,33812023,5203594],gal:[33812023,5203594,37036967]},
     generic:{hero:[37514899,29151932],gal:[29151932,37514899,36296197]}
   };
-  var set = SETS[theme] || SETS.generic;
+  /* ---- restaurant sub-types: name-driven, so a sweet shop is not sold a dining table ---- */
+  var SUBS = [
+    {id:'icecream', re:/(ice ?cream|gelato|frozen|scoop|cream parlour|cream parlor)/, label:'ice cream parlour', short:'Ice cream',
+     svc:['Cones, cups and family packs','Sundaes and thick shakes','Ice cream cakes to order','Parlour seating for families'],
+     hero:[23531335,36638037,7784610], gal:[7784610,23531335,36638037]},
+    {id:'sweets', re:/(sweet|mithai|halwai|bakery|bakers|cake|pastry|confection|chocolate|dessert)/, label:'sweet shop and bakery', short:'Sweets & bakery',
+     svc:['Fresh sweets by the kilo','Cakes and pastries to order','Gift boxes and festival packs','Snacks and savouries'],
+     hero:[8887049,39524786,18488312,18488308], gal:[39524786,8887049,18488312]},
+    {id:'juice', re:/(juice|juices|cool ?drink|coolbar|soda|lassi|milkshake|shake|sugarcane|mocktail|beverage)/, label:'juice centre', short:'Juice centre',
+     svc:['Fresh fruit juices','Milkshakes and thick shakes','Seasonal fruit specials','Juice packs for functions'],
+     hero:[33789253,4871113,38680069], gal:[4871113,33789253,38680069]},
+    {id:'tea', re:/(chai|tea stall|tea point|coffee|brew|cafe|caf\u00e9)/, label:'tea and coffee shop', short:'Tea & coffee',
+     svc:['Tea, coffee and cold coffee','Snacks with the cup','Quick takeaway','Seating for a short break'],
+     hero:[36662612,29650995,12182477], gal:[29650995,36662612,35637617]},
+    {id:'biryani', re:/(biryani|biriyani|mandi|arabian|kabsa|haleem|dum biryani)/, label:'biryani house', short:'Biryani',
+     svc:['Biryani by plate and by handi','Family and bulk packs','Mandi and grilled sides','Parcel for takeaway'],
+     hero:[32986472,7340936,34341985], gal:[34341985,7340936,32986472]},
+    {id:'dhaba', re:/(dhaba|dhabha|tandoor|highway)/, label:'dhaba', short:'Dhaba',
+     svc:['Dine-in on the highway side','Tandoor breads','Bulk and party orders','Takeaway and parcel'],
+     hero:[37223237,33556462,37895363], gal:[33556462,37223237,37895363]},
+    {id:'fastfood', re:/(fast ?food|pizza|burger|snack|chat|chaat|roll|shawarma|momo|fries|fried chicken|sandwich|puffs)/, label:'fast food joint', short:'Fast food',
+     svc:['Burgers, fries and rolls','Takeaway and delivery','Combos for groups','Late evening service'],
+     hero:[6213689,36007382,18462791], gal:[36007382,6213689,18462791]}
+  ];
+  var sub = null;
+  if (theme === 'restaurant'){
+    var nmSub = b.n.toLowerCase();
+    for (var si=0; si<SUBS.length; si++){ if (SUBS[si].re.test(nmSub)){ sub = SUBS[si]; break; } }
+  }
+  var bizLabel = sub ? sub.label : b.k;
+  var eyebrowType = sub ? sub.short : b.c;
+
+  var set = sub ? {hero:sub.hero, gal:sub.gal} : (SETS[theme] || SETS.generic);
   var h = 0; for (var c=0;c<b.s.length;c++){ h = (h*31 + b.s.charCodeAt(c)) % 9973; }
   var heroId = set.hero[h % set.hero.length];
   var galIds = [];
@@ -304,8 +336,9 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     clinic:['Consultations','Diagnostics and tests','Follow-up visits','Reports shared on WhatsApp'],
     generic:['Walk-in service','Home visits','Bulk orders','After-sales support']
   };
-  var svc = SVC[kind] || SVC[theme] || SVC.generic;
-  var svcLabel = theme === 'restaurant' ? 'What we serve' : theme === 'hospital' ? 'Departments' : theme === 'clinic' ? 'What we do' : 'What we offer';
+  var svc = (theme === 'restaurant' && sub) ? sub.svc : (SVC[kind] || SVC[theme] || SVC.generic);
+  var svcLabel = theme === 'restaurant' ? (sub && sub.id === 'sweets' ? 'What we sell' : 'What we serve') : theme === 'hospital' ? 'Departments' : theme === 'clinic' ? 'What we do' : 'What we offer';
+  var svcHeading = (theme === 'restaurant' && sub && sub.id === 'sweets') ? 'What a customer can pick up' : theme === 'restaurant' ? 'What a customer can come in for' : theme === 'generic' ? 'What a customer can come in for' : 'What a patient can come in for';
 
   var tel = 'tel:+91' + b.p;
   var wa = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent('Hi Ajay, I saw the sample site you made for ' + b.n + ". I'm interested.");
@@ -333,9 +366,9 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
   if (theme === 'clinic'){
     heroHtml = '<header class="hero-split"><div class="wrap"><div class="cols">'+
       '<div>'+
-        '<p class="eyebrow">'+esc(b.c)+' · '+esc(b.a)+'</p>'+
+        '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
         '<h1>'+esc(b.n)+'</h1>'+
-        '<p class="lede">A '+esc(b.k)+' in '+esc(b.a)+'. Call, or send a WhatsApp message, and we will find you a time.</p>'+
+        '<p class="lede">A '+esc(bizLabel)+' in '+esc(b.a)+'. Call, or send a WhatsApp message, and we will find you a time.</p>'+
         '<div style="margin-top:20px">'+ratingChip+'</div>'+
         '<div class="actions">'+btnCall('btn-solid')+btnWa('btn-ghost')+'</div>'+
       '</div>'+
@@ -345,9 +378,9 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     heroHtml = '<header class="hero-card">'+
       '<img class="shot" src="'+px(heroId,1600)+'" alt="Placeholder hospital photograph" fetchpriority="high"><div class="veil"></div>'+
       '<div class="wrap"><div class="sheet">'+
-        '<p class="eyebrow">'+esc(b.c)+' · '+esc(b.a)+'</p>'+
+        '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
         '<h1>'+esc(b.n)+'</h1>'+
-        '<p class="lede">A '+esc(b.k)+' in '+esc(b.a)+'. Out-patient departments, diagnostics and admission enquiries.</p>'+
+        '<p class="lede">A '+esc(bizLabel)+' in '+esc(b.a)+'. Out-patient departments, diagnostics and admission enquiries.</p>'+
         '<div style="margin-top:18px">'+ratingChip+'</div>'+
         '<div class="actions">'+btnCall('btn-solid')+btnWa('btn-ghost')+'</div>'+
       '</div></div>'+
@@ -357,9 +390,9 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
       '<img class="shot" src="'+px(heroId,1800)+'" alt="Placeholder photograph" fetchpriority="high">'+
       '<div class="inner"><div class="wrap">'+
         scene(galIds[0], galIds[1], b.g) +
-        '<p class="eyebrow">'+esc(b.c)+' · '+esc(b.a)+'</p>'+
+        '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
         '<h1>'+esc(b.n)+'</h1>'+
-        '<p class="place">A '+esc(b.k)+' in '+esc(b.a)+', on Google Maps with '+nf(b.r)+' reviews.</p>'+
+        '<p class="place">A '+esc(bizLabel)+' in '+esc(b.a)+', on Google Maps with '+nf(b.r)+' reviews.</p>'+
         ratingChip+
         '<div class="actions">'+btnCall('btn-solid')+btnWa('btn-ghost')+'</div>'+
       '</div></div>'+
@@ -368,7 +401,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
 
   var glance = '<section class="wrap" aria-label="At a glance"><div class="glance">'+
     '<div><div class="k">Area</div><div class="v">'+esc(b.a)+'</div></div>'+
-    '<div><div class="k">Type</div><div class="v">'+esc(b.c)+'</div></div>'+
+    '<div><div class="k">Type</div><div class="v">'+esc(bizLabel)+'</div></div>'+
     '<div><div class="k">Google rating</div><div class="v">'+esc(b.g)+' ★</div></div>'+
     '<div><div class="k">Reviews</div><div class="v">'+nf(b.r)+'</div></div>'+
   '</div></section>';
@@ -392,7 +425,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     '</div>'+
     '<div class="head reveal" style="margin-top:40px;margin-bottom:6px">'+
       '<p class="eyebrow">'+svcLabel+'</p>'+
-      '<h2 style="font-size:clamp(22px,4vw,30px)">'+(theme==='restaurant'?'What a customer can come in for':theme==='generic'?'What a customer can come in for':'What a patient can come in for')+'</h2>'+
+      '<h2 style="font-size:clamp(22px,4vw,30px)">'+svcHeading+'</h2>'+
     '</div>'+
     '<div class="svc reveal">'+svcHtml+'</div>'+
     '<p class="note reveal"><span aria-hidden="true">✳</span><span><b>Sample wording.</b> This list is a placeholder written to fit the category. On the real site it would list exactly what they offer, in their words.</span></p>'+
