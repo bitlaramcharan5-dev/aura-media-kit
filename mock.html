@@ -433,10 +433,11 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
   var tel = 'tel:+91' + b.p;
   var wa = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent('Hi Ajay, I saw the sample site you made for ' + b.n + ". I'm interested.");
   var maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(b.n + ', ' + b.ad);
+  var hasRating = Number(b.r) > 0 && (parseFloat(b.g) || 0) > 0;
   var stars = Math.max(0, Math.min(5, parseFloat(b.g) || 0));
   var starPct = (stars / 5 * 100).toFixed(1);
 
-  var ratingChip = '<div class="rating"><span class="stars" aria-hidden="true">★★★★★<i style="width:'+starPct+'%">★★★★★</i></span>'+
+  var ratingChip = !hasRating ? '' : '<div class="rating"><span class="stars" aria-hidden="true">★★★★★<i style="width:'+starPct+'%">★★★★★</i></span>'+
     '<span><strong>'+esc(b.g)+'</strong> · '+nf(b.r)+' Google reviews</span></div>';
 
   var callIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
@@ -449,7 +450,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     return '<div class="scene" aria-hidden="true"><div class="stack">'+
       '<div class="layer l-a"><img loading="lazy" src="'+px(imgA,600)+'" alt=""></div>'+
       '<div class="layer l-b"><img loading="lazy" src="'+px(imgB,600)+'" alt=""></div>'+
-      '<div class="layer l-c">'+esc(rating)+' <b>★</b> on Google</div>'+
+      (rating ? '<div class="layer l-c">'+esc(rating)+' <b>★</b> on Google</div>' : '')+
     '</div></div>';
   };
   var heroHtml;
@@ -479,10 +480,10 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     heroHtml = '<header class="hero">'+
       '<img class="shot" src="'+px(heroId,1800)+'" alt="Placeholder photograph" fetchpriority="high"><span class="tag">Placeholder photo</span>'+
       '<div class="inner"><div class="wrap">'+
-        scene(galIds[0], galIds[1], b.g) +
+        scene(galIds[0], galIds[1], hasRating ? b.g : '') +
         '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
         '<h1>'+esc(b.n)+'</h1>'+
-        '<p class="place">A '+esc(bizLabel)+' in '+esc(b.a)+', on Google Maps with '+nf(b.r)+' reviews.</p>'+
+        '<p class="place">A '+esc(bizLabel)+' in '+esc(b.a)+(hasRating?', on Google Maps with '+nf(b.r)+' reviews.':'.')+'</p>'+
         ratingChip+
         '<div class="actions">'+btnCall('btn-solid')+btnWa('btn-ghost')+'</div>'+
       '</div></div>'+
@@ -492,8 +493,8 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
   var glance = '<section class="wrap" aria-label="At a glance"><div class="glance">'+
     '<div><div class="k">Area</div><div class="v">'+esc(b.a)+'</div></div>'+
     '<div><div class="k">Type</div><div class="v">'+esc(bizLabel)+'</div></div>'+
-    '<div><div class="k">Google rating</div><div class="v">'+esc(b.g)+' ★</div></div>'+
-    '<div><div class="k">Reviews</div><div class="v">'+nf(b.r)+'</div></div>'+
+    (hasRating ? '<div><div class="k">Google rating</div><div class="v">'+esc(b.g)+' ★</div></div>'+
+    '<div><div class="k">Reviews</div><div class="v">'+nf(b.r)+'</div></div>' : '')+
   '</div></section>';
 
   var svcHtml = svc.map(function(s,idx){
@@ -510,7 +511,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     '<div class="head reveal">'+
       '<p class="eyebrow">The short version</p>'+
       '<h2>What '+esc(b.n)+' is</h2>'+
-      '<p class="lede">Listed on Google as a '+esc(b.k)+' in '+esc(b.a)+', rated '+esc(b.g)+' from '+nf(b.r)+' reviews. '+
+      '<p class="lede">Listed on Google as a '+esc(b.k)+' in '+esc(b.a)+(hasRating?', rated '+esc(b.g)+' from '+nf(b.r)+' reviews. ':'. ')+
       'This is a sample one-pager Aura Media built to show what their own site could look like. Every fact here comes from their public listing.</p>'+
     '</div>'+
     '<div class="head reveal" style="margin-top:40px;margin-bottom:6px">'+
@@ -535,7 +536,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     '<div class="card reveal">'+
       '<div class="row"><div><div class="k">Address</div><div class="v">'+esc(b.ad)+'</div></div><a class="go" href="'+maps+'" target="_blank" rel="noopener">Directions</a></div>'+
       '<div class="row"><div><div class="k">Phone</div><div class="v">'+esc(b.p)+'</div></div><a class="go" href="'+tel+'">Call</a></div>'+
-      '<div class="row"><div><div class="k">On Google</div><div class="v">'+esc(b.g)+' ★ from '+nf(b.r)+' reviews</div></div><a class="go" href="'+maps+'" target="_blank" rel="noopener">Open</a></div>'+
+      '<div class="row"><div><div class="k">On Google</div><div class="v">'+(hasRating?esc(b.g)+' ★ from '+nf(b.r)+' reviews':'Listing on Google Maps')+'</div></div><a class="go" href="'+maps+'" target="_blank" rel="noopener">Open</a></div>'+
       '<div class="row"><div><div class="k">Timings</div><div class="v">Call to confirm today\'s hours</div></div></div>'+
     '</div>'+
   '</div></div></section>'+
@@ -554,7 +555,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
 
   document.title = b.n + ' · ' + b.k + ' in ' + b.a + ' (sample site by Aura Media)';
   document.querySelector('meta[name="description"]').setAttribute('content',
-    b.n + ' is a ' + b.k + ' in ' + b.a + ', rated ' + b.g + ' from ' + b.r + ' Google reviews. Sample one-page site by Aura Media.');
+    b.n + ' is a ' + b.k + ' in ' + b.a + (hasRating?', rated ' + b.g + ' from ' + b.r + ' Google reviews. ':'. ') + 'Sample one-page site by Aura Media.');
 
   /* top bar on scroll */
   var bar = document.createElement('div');
