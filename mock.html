@@ -112,6 +112,7 @@ body[data-theme="clinic"] .stars i,body[data-theme="hospital"] .stars i,body[dat
 .hero-split .frame .tag{position:absolute;left:12px;bottom:12px}
 .tag{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#fff;
   background:rgba(10,20,16,.62);backdrop-filter:blur(6px);border-radius:999px;padding:5px 10px}
+.hero > .tag,.hero-card > .tag{position:absolute;top:14px;right:14px;z-index:3}
 .hero-split .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 
 /* ---------- hero: hospital card ---------- */
@@ -465,7 +466,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     '</div></div></header>';
   } else if (theme === 'hospital'){
     heroHtml = '<header class="hero-card">'+
-      '<img class="shot" src="'+px(heroId,1600)+'" alt="Placeholder hospital photograph" fetchpriority="high"><div class="veil"></div>'+
+      '<img class="shot" src="'+px(heroId,1600)+'" alt="Placeholder hospital photograph" fetchpriority="high"><div class="veil"></div><span class="tag">Placeholder photo</span>'+
       '<div class="wrap"><div class="sheet">'+
         '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
         '<h1>'+esc(b.n)+'</h1>'+
@@ -476,7 +477,7 @@ footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--lin
     '</header>';
   } else {
     heroHtml = '<header class="hero">'+
-      '<img class="shot" src="'+px(heroId,1800)+'" alt="Placeholder photograph" fetchpriority="high">'+
+      '<img class="shot" src="'+px(heroId,1800)+'" alt="Placeholder photograph" fetchpriority="high"><span class="tag">Placeholder photo</span>'+
       '<div class="inner"><div class="wrap">'+
         scene(galIds[0], galIds[1], b.g) +
         '<p class="eyebrow">'+esc(eyebrowType)+' · '+esc(b.a)+'</p>'+
